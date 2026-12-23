@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StreamType {
+  youtube
+  mjpeg
+  hls
+  image
+}
+
+model Camera {
+  id          String     @id @default(cuid())
+  name        String
+  city        String
+  country     String
+  countryCode String
+  region      String?
+  lat         Float
+  lng         Float
+  category    String
+  streamType  StreamType
+  streamId    String?
+  streamUrl   String
+  source      String
+  sourceUrl   String
+  isOnline    Boolean    @default(true)
+  lastChecked DateTime   @default(now())
+  views       Int        @default(0)
+  reports     Report[]
+  addedAt     DateTime   @default(now())
+
+  @@index([country])
+  @@index([category])
+  @@index([isOnline])
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  cameraId  String
+  camera    Camera   @relation(fields: [cameraId], references: [id], onDelete: Cascade)
+  reason    String
+  createdAt DateTime @default(now())
+  resolved  Boolean  @default(false)
+}
+
+model View {
+  id        String   @id @default(cuid())
+  cameraId  String
+  ipHash    String
+  createdAt DateTime @default(now())
+
+  @@index([cameraId])
+}
+
+model WeatherCache {
+  id          String   @id @default(cuid())
+  locationKey String   @unique
+  payload     Json
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+model SearchLog {
+  id        String   @id @default(cuid())
+  query     String
+  mode      String
+  ipHash    String
+  createdAt DateTime @default(now())
+
+  @@index([mode])
+}
