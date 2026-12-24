@@ -3,6 +3,7 @@ import type {
   CurrentWeather,
   DailyForecast,
   HourlyForecast,
+  Place,
 } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
@@ -29,7 +30,7 @@ export const api = {
   hourly: (lat: number, lng: number) =>
     getJson<HourlyForecast>(`/api/weather/hourly?lat=${lat}&lng=${lng}`),
   geocode: (q: string) =>
-    getJson<{ results: Array<{ name: string; country: string; lat: number; lng: number }> }>(
+    getJson<{ results: Place[] }>(
       `/api/weather/geocode?q=${encodeURIComponent(q)}`
     ),
 };

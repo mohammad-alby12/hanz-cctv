@@ -38,12 +38,18 @@ export function WeatherView({ lat, lng, place }: { lat: number; lng: number; pla
   const [current, setCurrent] = useState<CurrentWeather | null>(null);
   const [hourly, setHourly] = useState<HourlyForecast | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   async function load() {
     setLoading(true);
-    const [c, h] = await Promise.all([api.currentWeather(lat, lng), api.hourly(lat, lng)]);
-    setCurrent(c);
-    setHourly(h);
+    setFailed(false);
+    try {
+      const [c, h] = await Promise.all([api.currentWeather(lat, lng), api.hourly(lat, lng)]);
+      setCurrent(c);
+      setHourly(h);
+    } catch {
+      setFailed(true);
+    }
     setLoading(false);
   }
 
@@ -51,6 +57,17 @@ export function WeatherView({ lat, lng, place }: { lat: number; lng: number; pla
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lat, lng]);
+
+  if (!loading && failed) {
+    return (
+      <p className="px-4 py-16 text-center text-[var(--gray-5)]">
+        Could not load the weather.{" "}
+        <button onClick={load} className="underline">
+          Try again
+        </button>
+      </p>
+    );
+  }
 
   if (loading || !current) {
     return <div className="skeleton glass-card mx-4 h-64" />;
