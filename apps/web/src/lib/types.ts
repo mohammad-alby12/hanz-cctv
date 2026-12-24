@@ -57,4 +57,12 @@ export interface DailyForecast {
   }>;
 }
 
+export interface Place {
+  name: string;
+  region?: string;
+  country?: string;
+  lat: number;
+  lng: number;
+}
+
 export type AppMode = "cameras" | "weather";

@@ -45,13 +45,15 @@ export function Navbar({
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <div className="glass glass-pill flex items-center gap-2 px-3 py-1.5">
-            <Search size={15} className="text-[var(--gray-5)]" />
-            <input
-              placeholder={mode === "cameras" ? "Search cameras…" : "Search a place…"}
-              className="w-40 bg-transparent text-sm outline-none placeholder:text-[var(--gray-5)]"
-            />
-          </div>
+          {mode === "cameras" && (
+            <div className="glass glass-pill flex items-center gap-2 px-3 py-1.5">
+              <Search size={15} className="text-[var(--gray-5)]" />
+              <input
+                placeholder="Search cameras…"
+                className="w-40 bg-transparent text-sm outline-none placeholder:text-[var(--gray-5)]"
+              />
+            </div>
+          )}
           <button
             onClick={onNearMe}
             aria-label="Near me"

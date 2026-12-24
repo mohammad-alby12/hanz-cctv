@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
+import { fetchWindyCameras } from "../lib/windy.js";
 
 const listQuery = z.object({
   category: z.string().optional(),
@@ -29,7 +30,7 @@ export default async function cameraRoutes(app: FastifyInstance) {
     if (!parsed.success) return reply.code(400).send({ error: parsed.error.message });
     const { category, country, onlineOnly, lat, lng, limit } = parsed.data;
 
-    const cameras = await prisma.camera.findMany({
+    const stored = await prisma.camera.findMany({
       where: {
         ...(category ? { category } : {}),
         ...(country ? { country } : {}),
@@ -38,6 +39,21 @@ export default async function cameraRoutes(app: FastifyInstance) {
       take: limit,
       orderBy: { addedAt: "desc" },
     });
+
+    // A Windy outage must not hide the cameras stored in our own database.
+    const windy = await fetchWindyCameras({ lat, lng, limit }).catch((err) => {
+      req.log.warn(err, "Windy webcams unavailable");
+      return [];
+    });
+    const cameras = [
+      ...stored,
+      ...windy.filter(
+        (c) =>
+          (!category || c.category === category) &&
+          (!country || c.country === country) &&
+          (!onlineOnly || c.isOnline)
+      ),
+    ].slice(0, limit);
 
     const withDistance =
       lat !== undefined && lng !== undefined

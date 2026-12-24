@@ -5,16 +5,15 @@ import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { CameraGrid } from "@/components/CameraGrid";
 import { WeatherView } from "@/components/WeatherView";
+import { PlaceSearch } from "@/components/PlaceSearch";
 import { api } from "@/lib/api";
 import type { AppMode, Camera } from "@/lib/types";
-
-const DEFAULT_LOCATION = { lat: 35.6762, lng: 139.6503, name: "Tokyo, Japan" };
 
 export default function Home() {
   const [mode, setMode] = useState<AppMode>("cameras");
   const [cameras, setCameras] = useState<Camera[]>([]);
   const [loadingCameras, setLoadingCameras] = useState(true);
-  const [location, setLocation] = useState(DEFAULT_LOCATION);
+  const [location, setLocation] = useState<{ lat: number; lng: number; name: string } | null>(null);
   const [locating, setLocating] = useState(false);
 
   useEffect(() => {
@@ -57,7 +56,16 @@ export default function Home() {
       {mode === "cameras" ? (
         <CameraGrid cameras={cameras} loading={loadingCameras} />
       ) : (
-        <WeatherView lat={location.lat} lng={location.lng} place={location.name} />
+        <>
+          <PlaceSearch onSelect={setLocation} />
+          {location ? (
+            <WeatherView lat={location.lat} lng={location.lng} place={location.name} />
+          ) : (
+            <p className="px-4 py-16 text-center text-[var(--gray-5)]">
+              Type a city name to see its weather.
+            </p>
+          )}
+        </>
       )}
     </main>
   );

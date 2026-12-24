@@ -3,7 +3,12 @@ import type { Camera } from "@/lib/types";
 
 export function CameraCard({ camera }: { camera: Camera }) {
   return (
-    <div className="glass glass-card glass-lift group relative overflow-hidden">
+    <a
+      href={camera.sourceUrl}
+      target="_blank"
+      rel="noreferrer"
+      className="glass glass-card glass-lift group relative block overflow-hidden"
+    >
       <div className="relative aspect-video bg-[var(--gray-1)]">
         {camera.streamType === "image" ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -20,7 +25,7 @@ export function CameraCard({ camera }: { camera: Camera }) {
 
         <div className="glass glass-pill absolute left-3 top-3 flex items-center gap-1.5 px-2.5 py-1 text-[11px]">
           <span className="live-dot" />
-          LIVE
+          {camera.streamType === "image" ? "SNAPSHOT" : "LIVE"}
         </div>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3 opacity-0 transition-opacity duration-250 group-hover:opacity-100">
@@ -35,8 +40,9 @@ export function CameraCard({ camera }: { camera: Camera }) {
           <span className="glass glass-pill mt-2 inline-block px-2 py-0.5 text-[10px] text-[var(--gray-6)]">
             {camera.category}
           </span>
+          <span className="ml-2 text-[10px] text-[var(--gray-5)]">{camera.source}</span>
         </div>
       </div>
-    </div>
+    </a>
   );
 }
